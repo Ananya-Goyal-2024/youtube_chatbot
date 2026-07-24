@@ -1,0 +1,605 @@
+<title>YouTube RAG Chatbot — Interview Study Guide</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #f0f2f5;
+    --text: #171b23;
+    --muted: #5a6472;
+    --border: #e3e7ed;
+    --accent: #e5484d;
+    --accent-strong: #c2363b;
+    --accent-soft: #fdecec;
+    --good: #128a5b;
+    --good-soft: #e7f6ee;
+    --code-bg: #f3f5f8;
+    --code-text: #24303f;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --maxw: 880px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1015;
+      --surface: #14181f;
+      --surface-2: #1b2029;
+      --text: #e7eaf0;
+      --muted: #98a2b2;
+      --border: #262c38;
+      --accent: #ff6b6f;
+      --accent-strong: #ff9295;
+      --accent-soft: #2a1719;
+      --good: #3ecf8e;
+      --good-soft: #12241c;
+      --code-bg: #0f141b;
+      --code-text: #d3dae4;
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7f9; --surface: #ffffff; --surface-2: #f0f2f5; --text: #171b23;
+    --muted: #5a6472; --border: #e3e7ed; --accent: #e5484d; --accent-strong: #c2363b;
+    --accent-soft: #fdecec; --good: #128a5b; --good-soft: #e7f6ee; --code-bg: #f3f5f8; --code-text: #24303f;
+  }
+  :root[data-theme="dark"] {
+    --bg: #0d1015; --surface: #14181f; --surface-2: #1b2029; --text: #e7eaf0;
+    --muted: #98a2b2; --border: #262c38; --accent: #ff6b6f; --accent-strong: #ff9295;
+    --accent-soft: #2a1719; --good: #3ecf8e; --good-soft: #12241c; --code-bg: #0f141b; --code-text: #d3dae4;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  /* ---- header ---- */
+  .masthead {
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(120% 140% at 100% 0%, var(--accent-soft) 0%, transparent 55%);
+    padding: 64px 0 40px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 16px;
+  }
+  h1 {
+    font-size: clamp(30px, 5vw, 46px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    font-weight: 800;
+    margin: 0 0 16px;
+    text-wrap: balance;
+  }
+  .lede {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 62ch;
+    margin: 0 0 24px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.free { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, var(--border)); }
+
+  /* ---- sections ---- */
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 10px;
+    margin: 0 0 8px;
+  }
+  .eyebrow::before {
+    content: ""; width: 22px; height: 2px; background: var(--accent); display: inline-block;
+  }
+  h2 {
+    font-size: clamp(22px, 3.4vw, 30px);
+    letter-spacing: -0.015em;
+    font-weight: 750;
+    margin: 0 0 20px;
+    text-wrap: balance;
+  }
+  h3 { font-size: 18px; font-weight: 700; margin: 28px 0 10px; letter-spacing: -0.01em; }
+  p { margin: 0 0 14px; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  strong { font-weight: 680; }
+
+  /* ---- callout / pitch ---- */
+  .callout {
+    background: var(--accent-soft);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--border));
+    border-left: 3px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+  .callout .q { font-family: var(--font-mono); font-size: 12px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+  .callout p:last-child { margin-bottom: 0; }
+  .callout.quote p { font-size: 17px; font-style: italic; }
+
+  /* ---- cards grid ---- */
+  .grid { display: grid; gap: 14px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card h4 {
+    margin: 0 0 4px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+  }
+  .card h4 .tool { font-family: var(--font-mono); font-size: 12px; color: var(--accent); font-weight: 600; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); }
+  .card .why { margin-top: 8px; font-size: 13.5px; color: var(--text); }
+  .card .why b { color: var(--accent); font-weight: 600; }
+
+  /* ---- pipeline steps ---- */
+  .step {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 18px;
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+  }
+  .step:first-of-type { border-top: none; }
+  .step .num {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    padding-top: 2px;
+  }
+  .step .body h4 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; }
+  .step .body .tool {
+    font-family: var(--font-mono); font-size: 12.5px; color: var(--muted);
+    background: var(--surface-2); padding: 2px 7px; border-radius: 5px; display: inline-block; margin-bottom: 6px;
+  }
+  .step .body p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* ---- architecture diagram ---- */
+  .diagram-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .diagram {
+    display: flex; align-items: stretch; gap: 0; min-width: 640px;
+  }
+  .node {
+    flex: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; text-align: center;
+  }
+  .node .label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 6px; }
+  .node .name { font-weight: 700; font-size: 15px; margin-bottom: 4px; }
+  .node .desc { font-size: 12.5px; color: var(--muted); }
+  .arrow {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 0 12px; min-width: 92px;
+  }
+  .arrow .line { font-family: var(--font-mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  .arrow .sym { color: var(--accent); font-size: 20px; line-height: 1; }
+  .arrow .back { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
+
+  /* ---- phases timeline ---- */
+  .phase {
+    display: grid; grid-template-columns: 40px 1fr; gap: 16px; padding: 14px 0;
+    border-top: 1px dashed var(--border);
+  }
+  .phase:first-child { border-top: none; }
+  .phase .tag {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent); color: #fff;
+    font-family: var(--font-mono); font-weight: 700; font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .phase .tag.done { background: var(--good); }
+  .phase h4 { margin: 4px 0 4px; font-size: 15.5px; }
+  .phase p { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* ---- stuck cards ---- */
+  .stuck {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 18px; margin-bottom: 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .stuck .sym { font-weight: 700; font-size: 14.5px; margin-bottom: 8px; }
+  .stuck dl { margin: 0; display: grid; grid-template-columns: 84px 1fr; gap: 4px 12px; }
+  .stuck dt { font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); padding-top: 2px; }
+  .stuck dd { margin: 0; font-size: 14px; }
+
+  /* ---- Q&A ---- */
+  .qa { border-top: 1px solid var(--border); padding: 18px 0; }
+  .qa:first-of-type { border-top: none; }
+  .qa .qq { font-weight: 700; font-size: 15.5px; margin: 0 0 6px; }
+  .qa .qq::before { content: "Q "; font-family: var(--font-mono); color: var(--accent); }
+  .qa .aa { margin: 0; font-size: 14.5px; color: var(--muted); }
+  .qa .aa::before { content: "A "; font-family: var(--font-mono); color: var(--good); font-weight: 600; }
+
+  /* ---- glossary ---- */
+  .term { padding: 12px 0; border-top: 1px solid var(--border); }
+  .term:first-of-type { border-top: none; }
+  .term dt { font-weight: 700; font-size: 14.5px; margin-bottom: 3px; }
+  .term dd { margin: 0; font-size: 14px; color: var(--muted); }
+
+  /* ---- tables ---- */
+  .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 480px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--surface-2); }
+  tr:last-child td { border-bottom: none; }
+  td b { color: var(--accent); font-weight: 600; }
+
+  /* ---- code ---- */
+  pre {
+    background: var(--code-bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px; overflow-x: auto; margin: 14px 0;
+  }
+  code {
+    font-family: var(--font-mono); font-size: 13px; color: var(--code-text);
+  }
+  p code, li code, td code {
+    background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 12.5px;
+    border: 1px solid var(--border);
+  }
+
+  ul { margin: 0 0 14px; padding-left: 20px; }
+  li { margin-bottom: 6px; }
+
+  .footer { padding: 40px 0 64px; color: var(--muted); font-size: 13px; }
+  .footer .tl { font-family: var(--font-mono); color: var(--accent); }
+
+  .pill { font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border-radius: 20px; background: var(--good-soft); color: var(--good); border: 1px solid color-mix(in srgb, var(--good) 30%, transparent); }
+</style>
+
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Interview Study Guide · RAG · LangChain · Chrome Extension</p>
+    <h1>YouTube Video Chatbot</h1>
+    <p class="lede">A Chrome extension that answers questions about any YouTube video, built on a Retrieval-Augmented Generation pipeline — transcript to embeddings to grounded LLM answer, served by a FastAPI backend. This is the full technical story, front to back.</p>
+    <div class="badges">
+      <span class="badge">LangChain</span>
+      <span class="badge">FAISS</span>
+      <span class="badge">HuggingFace MiniLM</span>
+      <span class="badge">Groq · Llama 3.3</span>
+      <span class="badge">FastAPI</span>
+      <span class="badge">Chrome MV3</span>
+      <span class="badge free">$0 stack</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section>
+    <p class="eyebrow">The 30-Second Pitch</p>
+    <h2>Say this first, then let them dig in</h2>
+    <div class="callout quote">
+      <p>“I built a Chrome extension that lets you ask questions about any YouTube video. It uses <strong>RAG</strong> — Retrieval-Augmented Generation — with LangChain. It pulls the video's transcript, splits it into chunks, embeds them into a vector database, and when you ask a question it retrieves the most relevant chunks and feeds them to an LLM to generate a grounded answer. The backend is a FastAPI server; the frontend is a Chrome extension that auto-detects the video and calls the API.”</p>
+    </div>
+    <h3>The problem it solves</h3>
+    <p>A long video is a wall of information you can't search. Instead of scrubbing through an hour to find one fact, you ask a question and get an instant, <strong>source-grounded</strong> answer — a summary, a definition, a specific detail — drawn only from what the video actually says.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">System Architecture</p>
+    <h2>Two programs talking over HTTP</h2>
+    <p>The browser can't run Python or LangChain, so the intelligence lives in a Python server and the extension is a thin UI that calls it. The <strong>face</strong> and the <strong>brain</strong> are deliberately separate.</p>
+    <div class="diagram-scroll">
+      <div class="diagram">
+        <div class="node">
+          <div class="label">Frontend</div>
+          <div class="name">Chrome Extension</div>
+          <div class="desc">Reads the video ID, sends the question</div>
+        </div>
+        <div class="arrow">
+          <div class="sym">→</div>
+          <div class="line">POST /load · /ask</div>
+          <div class="back">JSON over HTTP</div>
+        </div>
+        <div class="node">
+          <div class="label">Backend</div>
+          <div class="name">FastAPI Server</div>
+          <div class="desc">Endpoints + per-video cache</div>
+        </div>
+        <div class="arrow">
+          <div class="sym">→</div>
+          <div class="line">build_chain()</div>
+          <div class="back">function call</div>
+        </div>
+        <div class="node">
+          <div class="label">Engine</div>
+          <div class="name">RAG Pipeline</div>
+          <div class="desc">LangChain · FAISS · Groq</div>
+        </div>
+      </div>
+    </div>
+    <h3>The files that make it real</h3>
+    <div class="grid two">
+      <div class="card"><h4>backend/rag.py</h4><p>The RAG engine. Two functions: <code>fetch_transcript()</code> and <code>build_chain()</code>. Loads the embedding model + LLM once at import.</p></div>
+      <div class="card"><h4>backend/server.py</h4><p>FastAPI app. <code>/load</code> and <code>/ask</code> endpoints, CORS, and an in-memory cache of one chain per video.</p></div>
+      <div class="card"><h4>extension/popup.js</h4><p>Detects the video ID from the tab URL and calls the backend with <code>fetch()</code>, with loading states and error handling.</p></div>
+      <div class="card"><h4>extension/manifest.json</h4><p>Manifest V3 config — permissions, the popup, and which host the extension may call.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The RAG Pipeline · 7 Steps</p>
+    <h2>Transcript in, grounded answer out</h2>
+    <p>This is the heart of the project and the sequence interviewers probe hardest. It is a true pipeline — each step feeds the next — so the numbering carries real meaning.</p>
+
+    <div class="step">
+      <div class="num">01</div>
+      <div class="body">
+        <h4>Fetch the transcript</h4>
+        <span class="tool">youtube-transcript-api</span>
+        <p>Take the video ID, pull YouTube's caption track as text. Free, no API key — it reads the captions the browser already sees, not the official Data API. Prefers English, falls back to any language, raises a clean error if none exist.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">02</div>
+      <div class="body">
+        <h4>Split into chunks</h4>
+        <span class="tool">RecursiveCharacterTextSplitter · size 1000 · overlap 200</span>
+        <p>A whole transcript embedded as one vector blurs every topic together. Chunking gives focused pieces; the 200-char overlap keeps an idea from being cut in half at a boundary. Recursive means it splits on paragraphs → lines → sentences → words, breaking at natural seams.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">03</div>
+      <div class="body">
+        <h4>Generate embeddings</h4>
+        <span class="tool">HuggingFaceEmbeddings · all-MiniLM-L6-v2 · 384-dim</span>
+        <p>Each chunk becomes a 384-number vector capturing its meaning. Similar meaning → nearby vectors, so “throttling requests” lands near “rate limiting” even with no shared words. Runs locally, offline, free.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">04</div>
+      <div class="body">
+        <h4>Store in a vector DB</h4>
+        <span class="tool">FAISS</span>
+        <p>Facebook AI Similarity Search — a local index that stores vectors and finds nearest neighbours fast. No server, no signup. Built fresh per video in memory.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">05–06</div>
+      <div class="body">
+        <h4>Retrieve the context</h4>
+        <span class="tool">as_retriever · similarity · k = 4</span>
+        <p>The question is embedded into the same space, then FAISS returns the 4 nearest chunks. Those chunks <em>are</em> the context. Retrieval and “similarity search” are one operation — the retriever performs the search.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">07a</div>
+      <div class="body">
+        <h4>Augment — build the prompt</h4>
+        <span class="tool">PromptTemplate</span>
+        <p>Merge the retrieved chunks into one context block and inject them with the question into a template. The instruction — <em>“answer ONLY from this context, otherwise say you don't know”</em> — is the single biggest defense against hallucination.</p>
+      </div>
+    </div>
+    <div class="step">
+      <div class="num">07b–d</div>
+      <div class="body">
+        <h4>Generate — the LLM answers</h4>
+        <span class="tool">ChatGroq · llama-3.3-70b-versatile · temp 0.2 · LCEL chain</span>
+        <p>The augmented prompt goes to the LLM, which writes a natural answer grounded in the context. Wired into one LCEL chain so a single <code>invoke()</code> runs retrieve → augment → generate.</p>
+      </div>
+    </div>
+
+    <h3>The chain in code</h3>
+<pre><code>setup = RunnableParallel({
+    "context": retriever | _format_docs,   # question -> chunks -> text
+    "question": RunnablePassthrough(),      # original question, untouched
+})
+rag_chain = setup | _prompt | _llm | StrOutputParser()
+rag_chain.invoke("What is fixed window counting?")</code></pre>
+    <p><strong>RAG in one line:</strong> Retrieval finds the facts, Augmentation packages them into the prompt, Generation writes the answer — so the model speaks from your data, not its imagination.</p>
+  </section>
+
+  <section>
+    <p class="eyebrow">Tech Stack · What & Why</p>
+    <h2>Every choice was deliberate — and free</h2>
+    <p>The guiding constraint was <span class="pill">everything $0</span> — no paid APIs, no credit card. Each pick trades a little polish for zero cost and full privacy.</p>
+    <div class="grid two">
+      <div class="card">
+        <h4>LangChain <span class="tool">orchestration</span></h4>
+        <p>The glue that connects every stage behind one interface.</p>
+        <p class="why"><b>Why:</b> swapping OpenAI ↔ local models is a one-line change because each component is wrapped the same way.</p>
+      </div>
+      <div class="card">
+        <h4>youtube-transcript-api <span class="tool">step 1</span></h4>
+        <p>Reads a video's caption track as text.</p>
+        <p class="why"><b>Why:</b> free, no key. The official YouTube Data API makes downloading others' captions hard; this reads the public track directly.</p>
+      </div>
+      <div class="card">
+        <h4>MiniLM (all-MiniLM-L6-v2) <span class="tool">embeddings</span></h4>
+        <p>Local sentence-transformer, 384-dim vectors.</p>
+        <p class="why"><b>Why:</b> free, offline, private — no text leaves the machine. Good enough quality for this task vs. paid OpenAI embeddings.</p>
+      </div>
+      <div class="card">
+        <h4>FAISS <span class="tool">vector store</span></h4>
+        <p>Local similarity-search index.</p>
+        <p class="why"><b>Why:</b> free, fast, no server to run. Ideal for a per-video in-memory index.</p>
+      </div>
+      <div class="card">
+        <h4>Groq + Llama 3.3 70B <span class="tool">LLM</span></h4>
+        <p>The generation model, via a free API.</p>
+        <p class="why"><b>Why:</b> generous free tier, no credit card, and extremely fast (runs on Groq's LPU hardware).</p>
+      </div>
+      <div class="card">
+        <h4>FastAPI + uvicorn <span class="tool">backend</span></h4>
+        <p>Turns the RAG functions into HTTP endpoints.</p>
+        <p class="why"><b>Why:</b> automatic request validation (Pydantic), auto-generated Swagger docs at <code>/docs</code>, async support.</p>
+      </div>
+      <div class="card">
+        <h4>Chrome Extension (MV3) <span class="tool">frontend</span></h4>
+        <p>HTML/CSS/JS popup that runs in the browser.</p>
+        <p class="why"><b>Why:</b> lives right where the user watches; reads the video ID from the tab automatically.</p>
+      </div>
+      <div class="card">
+        <h4>uv + Python 3.12 <span class="tool">tooling</span></h4>
+        <p>Fast package manager and environment.</p>
+        <p class="why"><b>Why:</b> <code>uv add</code> keeps <code>pyproject.toml</code> + lockfile in sync automatically.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">How It Was Built · The Process</p>
+    <h2>Verified layers, never a big-bang</h2>
+    <p>The whole thing was built bottom-up: prove each layer works before stacking the next. That story itself is a strong interview signal.</p>
+
+    <h3>Phase 0 — Prototype in a notebook</h3>
+    <p>Every RAG step was first proven cell-by-cell in a Jupyter notebook (<code>rag_using_langchain.ipynb</code>) — fetch, chunk, embed, store, retrieve, augment, generate — verifying the output of each before moving on. The notebook is kept as the “lab notebook” / documentation; the running app no longer depends on it.</p>
+
+    <h3>Phases A–F — From notebook to product</h3>
+    <div class="phase"><div class="tag done">A</div><div><h4>Refactor to functions</h4><p>Collapsed the scattered cells into <code>rag.py</code>: <code>fetch_transcript()</code> and <code>build_chain()</code>, with a custom <code>NoTranscriptError</code> for graceful no-caption handling. Verified standalone.</p></div></div>
+    <div class="phase"><div class="tag done">B</div><div><h4>FastAPI backend</h4><p><code>/load</code> and <code>/ask</code> endpoints, CORS, and a per-video in-memory cache. Tested end-to-end through the auto-generated Swagger <code>/docs</code> page — no frontend needed.</p></div></div>
+    <div class="phase"><div class="tag done">C</div><div><h4>Extension skeleton</h4><p>Manifest V3 + a styled popup (HTML/CSS). Loaded “unpacked” in Chrome to confirm the UI renders before adding any logic.</p></div></div>
+    <div class="phase"><div class="tag done">D</div><div><h4>Detect the video ID</h4><p><code>chrome.tabs.query</code> reads the active tab's URL; the <code>v=</code> parameter is parsed out — so the user never types or pastes an ID.</p></div></div>
+    <div class="phase"><div class="tag done">E</div><div><h4>Wire popup → backend</h4><p><code>fetch()</code> calls <code>/load</code> once per video, then <code>/ask</code> per question, with “Indexing…/Thinking…” states and error handling. The full loop works.</p></div></div>
+    <div class="phase"><div class="tag">F</div><div><h4>Polish (in progress)</h4><p>Auto-recover from the post-restart 404, loading spinners, friendlier no-caption UX.</p></div></div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Where We Got Stuck · Real Debugging</p>
+    <h2>The bumps — and what each taught</h2>
+    <p>These are the genuine snags from the build. Being able to tell these stories shows you actually shipped it.</p>
+
+    <div class="stuck">
+      <div class="sym">The tutorial's transcript code threw <code>AttributeError: get_transcript</code></div>
+      <dl>
+        <dt>Cause</dt><dd>Installed <code>youtube-transcript-api</code> v1.2.4 uses a new instance API (<code>.list()</code> / <code>.fetch()</code>); old tutorials call the removed <code>get_transcript()</code>.</dd>
+        <dt>Fix</dt><dd>Always check the installed version's real API surface instead of trusting a tutorial. Wrote against <code>.list()</code> + <code>.find_transcript()</code>.</dd>
+      </dl>
+    </div>
+    <div class="stuck">
+      <div class="sym"><code>NoTranscriptFound</code> — a video had no English captions</div>
+      <dl>
+        <dt>Cause</dt><dd>The video only had captions in another language / auto-generated under a different code.</dd>
+        <dt>Fix</dt><dd>Added a fallback: try English codes first, then take the first available transcript of any language; raise a clean <code>NoTranscriptError</code> if truly none.</dd>
+      </dl>
+    </div>
+    <div class="stuck">
+      <div class="sym">The answer was “I don't know” for a question clearly in the video</div>
+      <dl>
+        <dt>Cause</dt><dd>The test pointed at the <em>wrong</em> video ID — a different rate-limiting video that phrased things differently, so retrieval didn't find matching chunks.</dd>
+        <dt>Fix</dt><dd>Pointed the test at the verified video. Key insight: this was grounding working <em>correctly</em> — refusing to answer beats hallucinating.</dd>
+      </dl>
+    </div>
+    <div class="stuck">
+      <div class="sym">Answers came back in Hindi</div>
+      <dl>
+        <dt>Cause</dt><dd>A loaded video only had Hindi captions, so the context was Hindi and the LLM mirrored that language.</dd>
+        <dt>Fix</dt><dd>Added one prompt line: “Always answer in English, even if the context is in another language.”</dd>
+      </dl>
+    </div>
+    <div class="stuck">
+      <div class="sym"><code>Failed to spawn: uvicorn — No such file or directory</code></div>
+      <dl>
+        <dt>Cause</dt><dd>The <code>uvicorn</code> command wasn't on PATH in the environment.</dd>
+        <dt>Fix</dt><dd>Run it as a module: <code>uv run python -m uvicorn backend.server:app --reload</code> — module invocation doesn't depend on a PATH binary.</dd>
+      </dl>
+    </div>
+    <div class="stuck">
+      <div class="sym"><code>POST /ask → 404 Not Found</code> after editing code</div>
+      <dl>
+        <dt>Cause</dt><dd><code>--reload</code> restarted the server on a file edit, which wiped the in-memory <code>_chains</code> cache — so the video was no longer “loaded.”</dd>
+        <dt>Fix</dt><dd>Re-load the video; Phase F makes <code>/ask</code> auto-recover by re-indexing on a 404. Highlights why in-memory cache is fine for dev but a scaling limit.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Key Concepts · Glossary</p>
+    <h2>Be ready to explain any of these cold</h2>
+    <dl>
+      <div class="term"><dt>RAG (Retrieval-Augmented Generation)</dt><dd>Give an LLM relevant external data at query time so it answers from your source, not just its training. Reduces hallucination; no retraining needed.</dd></div>
+      <div class="term"><dt>Embeddings</dt><dd>Text converted to vectors that encode meaning. Similar meaning → nearby vectors. The basis of semantic (not keyword) search.</dd></div>
+      <div class="term"><dt>Vector database / FAISS</dt><dd>Stores embeddings and finds the nearest ones to a query vector quickly (nearest-neighbour search).</dd></div>
+      <div class="term"><dt>Chunking &amp; overlap</dt><dd>Splitting text into small focused pieces for precise retrieval; overlap prevents ideas being severed at boundaries.</dd></div>
+      <div class="term"><dt>Grounding</dt><dd>Constraining the model to answer only from provided context via the prompt — the main anti-hallucination lever.</dd></div>
+      <div class="term"><dt>LCEL (LangChain Expression Language)</dt><dd>Declarative <code>|</code>-piping of components into a chain; each is a Runnable, output of one feeds the next. Gives streaming/batching/async for free.</dd></div>
+      <div class="term"><dt>RunnableParallel / RunnablePassthrough</dt><dd>Run retrieval and the raw question in parallel so both fill the prompt's two variables; passthrough forwards the question unchanged.</dd></div>
+      <div class="term"><dt>temperature = 0.2</dt><dd>Low randomness → factual, consistent answers. Right for RAG, where you want grounded output, not creativity.</dd></div>
+      <div class="term"><dt>CORS</dt><dd>Browser permission that lets the extension (one origin) call the backend (another origin). Without it, calls are blocked.</dd></div>
+      <div class="term"><dt>Caching</dt><dd>Index each video once, reuse the chain for all its questions — the difference between fast and re-embedding every time.</dd></div>
+      <div class="term"><dt>Swagger UI (<code>/docs</code>)</dt><dd>FastAPI's auto-generated interactive page to see and test every endpoint by clicking.</dd></div>
+      <div class="term"><dt>Manifest V3</dt><dd>The current Chrome extension format — defines permissions, the popup, and allowed hosts.</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <p class="eyebrow">Design Decisions · Tradeoffs</p>
+    <h2>What was gained, what was given up</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Decision</th><th>Gained</th><th>Gave up</th></tr></thead>
+        <tbody>
+          <tr><td><b>Local embeddings</b> vs OpenAI</td><td>Free, private, offline</td><td>Slightly lower quality; English-focused</td></tr>
+          <tr><td><b>k = 4</b> retrieved chunks</td><td>Enough context, low noise/cost</td><td>Might miss context on broad questions</td></tr>
+          <tr><td><b>In-memory cache</b></td><td>Simple, fast</td><td>Lost on restart; single-process only</td></tr>
+          <tr><td><b>Load model once</b> at import</td><td>Fast per-request</td><td>Slower server startup</td></tr>
+          <tr><td><b>“Answer in English”</b> prompt</td><td>Consistent language on any video</td><td>Relies on LLM translation quality</td></tr>
+          <tr><td><b>Groq free tier</b></td><td>Fast, $0</td><td>Rate limits; depends on a third party</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Likely Questions · Rehearse These</p>
+    <h2>Interview Q&amp;A</h2>
+    <div class="qa"><p class="qq">What is RAG and why not just use an LLM?</p><p class="aa">RAG grounds the model in specific external data it wasn't trained on. It cuts hallucination and lets the model answer about content it's never seen — without retraining.</p></div>
+    <div class="qa"><p class="qq">How does it avoid hallucination?</p><p class="aa">Retrieval limits context to the video's own text, and the prompt says “answer only from context, otherwise say you don't know.” Low temperature reinforces it. When asked something off-topic, it correctly replies “I don't know.”</p></div>
+    <div class="qa"><p class="qq">Why chunk, and why the overlap?</p><p class="aa">Embedding a whole transcript averages every topic into one vector — useless for retrieval. Chunks give focused vectors; the overlap stops an idea being split across a boundary.</p></div>
+    <div class="qa"><p class="qq">Why FAISS? Why HuggingFace embeddings?</p><p class="aa">Both are free and local — FAISS needs no server, MiniLM runs offline with no key and keeps data private. The tradeoff is slightly lower quality than paid options, acceptable here.</p></div>
+    <div class="qa"><p class="qq">Why FastAPI over Flask?</p><p class="aa">Automatic request validation via Pydantic models, auto-generated interactive docs, and native async — less boilerplate to build and test an API.</p></div>
+    <div class="qa"><p class="qq">How would you scale to many users?</p><p class="aa">Deploy the backend to a real host, swap the in-memory cache for Redis, persist FAISS indexes to disk so videos aren't re-embedded, add rate limiting, and stream responses. Move transcript fetching off the server to dodge YouTube's datacenter-IP blocking.</p></div>
+    <div class="qa"><p class="qq">Biggest limitation?</p><p class="aa">It only works on videos with captions. No-caption videos would need audio transcription (e.g. Whisper) — a heavier, non-free step.</p></div>
+    <div class="qa"><p class="qq">Where does the model “think” vs. just quote the video?</p><p class="aa">Facts come from the retrieved transcript; the model supplies understanding, reasoning, summarizing, and phrasing. Grounding via the prompt keeps the facts anchored to the video.</p></div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Deployment · The Honest Version</p>
+    <h2>Free is possible — with real caveats</h2>
+    <p>Running locally is 100% free. Going public splits into two very different jobs:</p>
+    <ul>
+      <li><strong>Backend → a server host (Render / Railway / HF Spaces).</strong> Long-running Python; <em>not</em> Vercel/Netlify, whose stateless serverless model would wipe the cache and can't fit PyTorch.</li>
+      <li><strong>Extension → the Chrome Web Store</strong> (one-time $5) so anyone can “Add to Chrome,” or shared as a folder for “Load unpacked” (developers only).</li>
+    </ul>
+    <h3>The three gotchas that threaten “free”</h3>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Gotcha</th><th>Why</th><th>Free path</th></tr></thead>
+        <tbody>
+          <tr><td><b>YouTube blocks cloud IPs</b></td><td>Datacenter requests look like bots</td><td>Fetch the transcript in the extension (user's IP), not the server</td></tr>
+          <tr><td><b>512 MB free RAM vs PyTorch</b></td><td>Local embeddings need ~0.5–1 GB</td><td>Switch to an API-based embedding, or use HF Spaces</td></tr>
+          <tr><td><b>Web Store fee</b></td><td>$5 one-time to publish</td><td>Share “Load unpacked” instead (dev-only)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin-top:14px;">The AI parts (Groq, FAISS) stay free either way — cost comes from <em>hosting</em> and <em>YouTube's bot-blocking</em>, not the intelligence.</p>
+  </section>
+
+  <div class="footer">
+    <p class="tl">// remember this</p>
+    <p>RAG = give the LLM the right context so it answers from your data, not its imagination. You built the whole loop — transcript → chunks → embeddings → FAISS → retrieval → grounded prompt → Groq — and wrapped it in a FastAPI backend and a Manifest-V3 Chrome extension, verifying every layer before stacking the next.</p>
+  </div>
+
+</main>

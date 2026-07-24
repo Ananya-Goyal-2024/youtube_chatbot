@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>YouTube Chatbot</h1>
+
+      <!-- shows the detected video / status (filled in Phase D & E) -->
+      <div id="status" class="status">Open a YouTube video to begin.</div>
+
+      <!-- the question input -->
+      <textarea
+        id="question"
+        class="question"
+        placeholder="Ask anything about this video..."
+        rows="3"
+      ></textarea>
+
+      <button id="askBtn" class="ask-btn">Ask</button>
+
+      <!-- the answer appears here -->
+      <div id="answer" class="answer"></div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>
